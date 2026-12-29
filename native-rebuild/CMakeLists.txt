@@ -24,6 +24,9 @@ target_link_libraries(lume-windows PUBLIC lume-core PRIVATE
     propsys comdlg32 uxtheme winmm runtimeobject powrprof pdh version
 )
 
+add_executable(bluetooth_audio_example WIN32 EXCLUDE_FROM_ALL examples/bluetooth_audio.cpp)
+target_link_libraries(bluetooth_audio_example PRIVATE lume-windows)
+
 include(CTest)
 if(BUILD_TESTING)
     file(GLOB module_tests CONFIGURE_DEPENDS tests/unit/*_test.cpp)

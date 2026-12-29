@@ -19,3 +19,16 @@ ctest --test-dir out --output-on-failure --no-tests=error
 - **Windows 界面**：应用负责窗口生命周期、消息循环和系统资源初始化。部分窗口依赖宿主接口，例如控制中心仅提供窗口声明。按需提供对应实现；材质组件和独立图标进程使用的 `LumeGlass.dll`、`LumeIconHost.exe` 不随本仓库提供。
 
 静态库编译和测试验证的是所选模块。把这些模块链接到应用时，还需按实际使用的功能提供宿主和运行时依赖。
+
+## 蓝牙音频重连示例
+
+控制中心的窗口实现由宿主提供。可单独构建[示例窗口](native-rebuild/examples/bluetooth_audio.cpp)，验证已配对耳机或音箱的重连，无需替换已安装的客户端。
+
+```powershell
+cmake --build out --target bluetooth_audio_example
+.\out\bluetooth_audio_example.exe
+```
+
+接入[重连接口](native-rebuild/platform/windows/control_center/bluetooth_audio.h)时，在已初始化 COM 的蓝牙工作线程调用 `ReadBluetoothAudio()`。将蓝牙设备的 `System.Devices.Aep.ContainerId` 与返回的 `containerId` 匹配。同名设备可能不同，请勿按名称匹配。设备没有支持重连的播放端点时，保留 Windows 蓝牙设置入口。
+
+点击未连接的设备后，立即显示“正在连接”并禁止重复点击，在工作线程调用 `RequestBluetoothAudioReconnect(containerId)`。按[微软文档](https://learn.microsoft.com/windows-hardware/drivers/audio/ksproperty-oneshot-reconnect)，`Requested` 仅代表驱动已尝试连接。示例每 500 毫秒刷新一次，确认目标播放端点处于活动状态后才显示已连接。约 10 秒后仍未确认则提示重试。首次配对和非音频设备继续由原有流程处理。
